@@ -25,8 +25,8 @@ describe("menu lateral: seções e visibilidade", () => {
     expect(labels("admin", "Auditoria 5S")).toEqual(["Auditorias", "Plano de Ação", "Relatórios"]);
     expect(labels("admin", "Reuniões")).toEqual(["Atas", "Plano de Ação da reunião"]);
     expect(labels("admin", "Manutenção")).toEqual(["Painel", "Notas", "QR Codes de equipamentos", "Gestão"]);
-    expect(labels("admin", "Cadastros")).toEqual(["Unidades e Setores", "Checklist 5S", "QR Codes dos setores"]);
-    expect(labels("admin", "Administração")).toEqual(["Usuários e Auditores", "Configurações"]);
+    expect(labels("admin", "Cadastros")).toEqual(["Unidades e Setores", "Checklist 5S", "QR Codes dos setores", "Etiquetas"]);
+    expect(labels("admin", "Administração")).toEqual(["Usuários e Auditores", "Configurações", "Backup"]);
   });
 
   it("não há nomes repetidos para o admin", () => {
@@ -36,7 +36,7 @@ describe("menu lateral: seções e visibilidade", () => {
 
   it("os endereços continuam os de antes", () => {
     expect(NAV.flatMap((s) => s.items.map((i) => i.to)).sort()).toEqual([
-      "/auditorias", "/checklist", "/configuracoes", "/dashboard",
+      "/auditorias", "/backup", "/checklist", "/configuracoes", "/dashboard", "/etiquetas",
       "/manutencao/dashboard", "/manutencao/gestao", "/manutencao/notas", "/manutencao/qr-codes",
       "/plano-de-acao", "/qr-codes", "/relatorios", "/reunioes/atas", "/reunioes/plano-de-acao",
       "/unidades", "/usuarios",

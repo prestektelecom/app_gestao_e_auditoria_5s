@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard, ClipboardCheck, ListTodo, ListChecks, QrCode, Building2, Users, FileBarChart, Settings,
-  Menu, PanelLeftClose, PanelLeftOpen, LogOut, ChevronDown, UserRound, CalendarDays, FileText, Wrench,
+  Menu, PanelLeftClose, PanelLeftOpen, LogOut, ChevronDown, UserRound, CalendarDays, FileText, Wrench, DatabaseBackup, Tags,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
@@ -52,6 +52,7 @@ export const NAV: NavSection[] = [
       { to: "/unidades", label: "Unidades e Setores", icon: Building2, perm: "units.view" },
       { to: "/checklist", label: "Checklist 5S", icon: ListChecks, perm: "checklist.view" },
       { to: "/qr-codes", label: "QR Codes dos setores", icon: QrCode, perm: "qrcodes.view" },
+      { to: "/etiquetas", label: "Etiquetas", icon: Tags, perm: "labels.manage" },
     ],
   },
   {
@@ -59,6 +60,7 @@ export const NAV: NavSection[] = [
     items: [
       { to: "/usuarios", label: "Usuários e Auditores", icon: Users, perm: "people.view" },
       { to: "/configuracoes", label: "Configurações", icon: Settings, perm: "settings.view" },
+      { to: "/backup", label: "Backup", icon: DatabaseBackup, perm: "backup.manage" },
     ],
   },
 ];

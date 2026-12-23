@@ -5,7 +5,7 @@
 // Com DEV_SSH_HOST no .env (ex.: usuario@servidor) e o DATABASE_URL apontando
 // para 127.0.0.1, abre `ssh -N -L <porta>:127.0.0.1:<DEV_SSH_REMOTE_PORT> <host>`,
 // espera a porta responder e só então inicia o vite. O túnel fecha junto com o
-// dev. Se a porta já responde (túnel aberto à mão), não abre outro. Sem
+// dev e, se cair no meio, é reaberto sozinho. Se a porta já responde (túnel aberto à mão), não abre outro. Sem
 // DEV_SSH_HOST, é só o `vite dev` de sempre.
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -26,7 +26,7 @@ function portOpen(port: number, host = "127.0.0.1"): Promise<boolean> {
   });
 }
 
-async function openTunnel(): Promise<ChildProcess | null> {
+async function openTunnel(fatal = true): Promise<ChildProcess | null> {
   const sshHost = process.env.DEV_SSH_HOST;
   const dbUrl = process.env.DATABASE_URL;
   if (!sshHost || !dbUrl) return null;
@@ -60,19 +60,36 @@ async function openTunnel(): Promise<ChildProcess | null> {
   }
   ssh.kill();
   console.error("[dev] não consegui abrir o túnel SSH. Confira a conexão e o acesso ao servidor.");
-  process.exit(1);
+  if (fatal) process.exit(1);
+  return null;
 }
 
-const tunnel = await openTunnel();
+let tunnel = await openTunnel();
+let stopping = false;
+
+// Se o túnel cair com o dev rodando (rede oscilou, notebook suspendeu), reabre
+// sozinho; sem isso o app passa a dar ECONNREFUSED na porta local.
+function watchTunnel(t: ChildProcess | null) {
+  t?.once("exit", async () => {
+    if (stopping) return;
+    console.error("[dev] o túnel SSH caiu; reabrindo...");
+    for (;;) {
+      await new Promise((r) => setTimeout(r, 2000));
+      if (stopping) return;
+      const next = await openTunnel(false);
+      if (stopping) { next?.kill(); return; }
+      if (next) { tunnel = next; watchTunnel(next); return; }
+      if (await portOpen(Number(new URL(process.env.DATABASE_URL!).port || 5432))) return; // túnel aberto à mão
+    }
+  });
+}
+watchTunnel(tunnel);
 const vite = spawn(process.execPath, [path.join(root, "node_modules/vite/bin/vite.js"), "dev", ...process.argv.slice(2)], {
   stdio: "inherit",
   cwd: root,
 });
 
-const stop = () => { tunnel?.kill(); vite.kill(); };
+const stop = () => { stopping = true; tunnel?.kill(); vite.kill(); };
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);
-vite.on("exit", (code) => { tunnel?.kill(); process.exit(code ?? 0); });
-tunnel?.on("exit", (code) => {
-  if (code !== null && code !== 0) console.error(`[dev] o túnel SSH caiu (código ${code}); reinicie o npm run dev`);
-});
+vite.on("exit", (code) => { stopping = true; tunnel?.kill(); process.exit(code ?? 0); });

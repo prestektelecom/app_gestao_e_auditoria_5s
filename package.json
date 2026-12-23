@@ -16,7 +16,9 @@
     "start": "node .output/server/index.mjs",
     "db:setup": "node --experimental-strip-types scripts/db-setup.ts",
     "db:migrate-from-supabase": "node --experimental-strip-types scripts/migrate-from-supabase.ts",
-    "storage:import": "node --experimental-strip-types scripts/import-storage.ts"
+    "storage:import": "node --experimental-strip-types scripts/import-storage.ts",
+    "backup": "bash scripts/backup.sh",
+    "restore": "bash scripts/restore.sh"
   },
   "overrides": {
     "rolldown": "1.2.1"

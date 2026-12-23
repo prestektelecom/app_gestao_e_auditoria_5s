@@ -14,9 +14,11 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAuditoriasRouteImport } from './routes/_authenticated/auditorias'
+import { Route as AuthenticatedBackupRouteImport } from './routes/_authenticated/backup'
 import { Route as AuthenticatedChecklistRouteImport } from './routes/_authenticated/checklist'
 import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated/configuracoes'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedEtiquetasRouteImport } from './routes/_authenticated/etiquetas'
 import { Route as AuthenticatedNotificacoesRouteImport } from './routes/_authenticated/notificacoes'
 import { Route as AuthenticatedPlanoDeAcaoRouteImport } from './routes/_authenticated/plano-de-acao'
 import { Route as AuthenticatedQrCodesRouteImport } from './routes/_authenticated/qr-codes'
@@ -41,6 +43,7 @@ import { Route as AuthenticatedAnaliseSetorIdRouteImport } from './routes/_authe
 import { Route as AuthenticatedAnaliseUnidadeIdRouteImport } from './routes/_authenticated/analise.unidade.$id'
 import { Route as AuthenticatedImprimirAuditoriaIdRouteImport } from './routes/_authenticated/imprimir.auditoria.$id'
 import { Route as AuthenticatedReunioesAtasIdRouteImport } from './routes/_authenticated/reunioes.atas_.$id'
+import { Route as ApiBackupGoogleCallbackRouteImport } from './routes/api/backup/google/callback'
 import { Route as ApiFilesBucketSplatRouteImport } from './routes/api/files/$bucket.$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -67,6 +70,11 @@ const AuthenticatedAuditoriasRoute = AuthenticatedAuditoriasRouteImport.update({
   path: '/auditorias',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBackupRoute = AuthenticatedBackupRouteImport.update({
+  id: '/backup',
+  path: '/backup',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedChecklistRoute = AuthenticatedChecklistRouteImport.update({
   id: '/checklist',
   path: '/checklist',
@@ -81,6 +89,11 @@ const AuthenticatedConfiguracoesRoute =
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedEtiquetasRoute = AuthenticatedEtiquetasRouteImport.update({
+  id: '/etiquetas',
+  path: '/etiquetas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedNotificacoesRoute =
@@ -219,6 +232,11 @@ const AuthenticatedReunioesAtasIdRoute =
     path: '/reunioes/atas/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiBackupGoogleCallbackRoute = ApiBackupGoogleCallbackRouteImport.update({
+  id: '/api/backup/google/callback',
+  path: '/api/backup/google/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiFilesBucketSplatRoute = ApiFilesBucketSplatRouteImport.update({
   id: '/api/files/$bucket/$',
   path: '/api/files/$bucket/$',
@@ -230,9 +248,11 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/auditorias': typeof AuthenticatedAuditoriasRoute
+  '/backup': typeof AuthenticatedBackupRoute
   '/checklist': typeof AuthenticatedChecklistRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/etiquetas': typeof AuthenticatedEtiquetasRoute
   '/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/plano-de-acao': typeof AuthenticatedPlanoDeAcaoRoute
   '/qr-codes': typeof AuthenticatedQrCodesRoute
@@ -257,6 +277,7 @@ export interface FileRoutesByFullPath {
   '/analise/unidade/$id': typeof AuthenticatedAnaliseUnidadeIdRoute
   '/imprimir/auditoria/$id': typeof AuthenticatedImprimirAuditoriaIdRoute
   '/reunioes/atas/$id': typeof AuthenticatedReunioesAtasIdRoute
+  '/api/backup/google/callback': typeof ApiBackupGoogleCallbackRoute
   '/api/files/$bucket/$': typeof ApiFilesBucketSplatRoute
 }
 export interface FileRoutesByTo {
@@ -264,9 +285,11 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/auditorias': typeof AuthenticatedAuditoriasRoute
+  '/backup': typeof AuthenticatedBackupRoute
   '/checklist': typeof AuthenticatedChecklistRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/etiquetas': typeof AuthenticatedEtiquetasRoute
   '/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/plano-de-acao': typeof AuthenticatedPlanoDeAcaoRoute
   '/qr-codes': typeof AuthenticatedQrCodesRoute
@@ -291,6 +314,7 @@ export interface FileRoutesByTo {
   '/analise/unidade/$id': typeof AuthenticatedAnaliseUnidadeIdRoute
   '/imprimir/auditoria/$id': typeof AuthenticatedImprimirAuditoriaIdRoute
   '/reunioes/atas/$id': typeof AuthenticatedReunioesAtasIdRoute
+  '/api/backup/google/callback': typeof ApiBackupGoogleCallbackRoute
   '/api/files/$bucket/$': typeof ApiFilesBucketSplatRoute
 }
 export interface FileRoutesById {
@@ -300,9 +324,11 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/auditorias': typeof AuthenticatedAuditoriasRoute
+  '/_authenticated/backup': typeof AuthenticatedBackupRoute
   '/_authenticated/checklist': typeof AuthenticatedChecklistRoute
   '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/etiquetas': typeof AuthenticatedEtiquetasRoute
   '/_authenticated/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/_authenticated/plano-de-acao': typeof AuthenticatedPlanoDeAcaoRoute
   '/_authenticated/qr-codes': typeof AuthenticatedQrCodesRoute
@@ -327,6 +353,7 @@ export interface FileRoutesById {
   '/_authenticated/analise/unidade/$id': typeof AuthenticatedAnaliseUnidadeIdRoute
   '/_authenticated/imprimir/auditoria/$id': typeof AuthenticatedImprimirAuditoriaIdRoute
   '/_authenticated/reunioes/atas_/$id': typeof AuthenticatedReunioesAtasIdRoute
+  '/api/backup/google/callback': typeof ApiBackupGoogleCallbackRoute
   '/api/files/$bucket/$': typeof ApiFilesBucketSplatRoute
 }
 export interface FileRouteTypes {
@@ -336,9 +363,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/auditorias'
+    | '/backup'
     | '/checklist'
     | '/configuracoes'
     | '/dashboard'
+    | '/etiquetas'
     | '/notificacoes'
     | '/plano-de-acao'
     | '/qr-codes'
@@ -363,6 +392,7 @@ export interface FileRouteTypes {
     | '/analise/unidade/$id'
     | '/imprimir/auditoria/$id'
     | '/reunioes/atas/$id'
+    | '/api/backup/google/callback'
     | '/api/files/$bucket/$'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -370,9 +400,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/auditorias'
+    | '/backup'
     | '/checklist'
     | '/configuracoes'
     | '/dashboard'
+    | '/etiquetas'
     | '/notificacoes'
     | '/plano-de-acao'
     | '/qr-codes'
@@ -397,6 +429,7 @@ export interface FileRouteTypes {
     | '/analise/unidade/$id'
     | '/imprimir/auditoria/$id'
     | '/reunioes/atas/$id'
+    | '/api/backup/google/callback'
     | '/api/files/$bucket/$'
   id:
     | '__root__'
@@ -405,9 +438,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/_authenticated/auditorias'
+    | '/_authenticated/backup'
     | '/_authenticated/checklist'
     | '/_authenticated/configuracoes'
     | '/_authenticated/dashboard'
+    | '/_authenticated/etiquetas'
     | '/_authenticated/notificacoes'
     | '/_authenticated/plano-de-acao'
     | '/_authenticated/qr-codes'
@@ -432,6 +467,7 @@ export interface FileRouteTypes {
     | '/_authenticated/analise/unidade/$id'
     | '/_authenticated/imprimir/auditoria/$id'
     | '/_authenticated/reunioes/atas_/$id'
+    | '/api/backup/google/callback'
     | '/api/files/$bucket/$'
   fileRoutesById: FileRoutesById
 }
@@ -443,6 +479,7 @@ export interface RootRouteChildren {
   ApiFilesUploadRoute: typeof ApiFilesUploadRoute
   AuditoriaQTokenRoute: typeof AuditoriaQTokenRoute
   ManutencaoQTokenRoute: typeof ManutencaoQTokenRoute
+  ApiBackupGoogleCallbackRoute: typeof ApiBackupGoogleCallbackRoute
   ApiFilesBucketSplatRoute: typeof ApiFilesBucketSplatRoute
 }
 
@@ -483,6 +520,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAuditoriasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/backup': {
+      id: '/_authenticated/backup'
+      path: '/backup'
+      fullPath: '/backup'
+      preLoaderRoute: typeof AuthenticatedBackupRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/checklist': {
       id: '/_authenticated/checklist'
       path: '/checklist'
@@ -502,6 +546,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/etiquetas': {
+      id: '/_authenticated/etiquetas'
+      path: '/etiquetas'
+      fullPath: '/etiquetas'
+      preLoaderRoute: typeof AuthenticatedEtiquetasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/notificacoes': {
@@ -672,6 +723,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReunioesAtasIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/backup/google/callback': {
+      id: '/api/backup/google/callback'
+      path: '/api/backup/google/callback'
+      fullPath: '/api/backup/google/callback'
+      preLoaderRoute: typeof ApiBackupGoogleCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/files/$bucket/$': {
       id: '/api/files/$bucket/$'
       path: '/api/files/$bucket/$'
@@ -684,9 +742,11 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAuditoriasRoute: typeof AuthenticatedAuditoriasRoute
+  AuthenticatedBackupRoute: typeof AuthenticatedBackupRoute
   AuthenticatedChecklistRoute: typeof AuthenticatedChecklistRoute
   AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedEtiquetasRoute: typeof AuthenticatedEtiquetasRoute
   AuthenticatedNotificacoesRoute: typeof AuthenticatedNotificacoesRoute
   AuthenticatedPlanoDeAcaoRoute: typeof AuthenticatedPlanoDeAcaoRoute
   AuthenticatedQrCodesRoute: typeof AuthenticatedQrCodesRoute
@@ -712,9 +772,11 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAuditoriasRoute: AuthenticatedAuditoriasRoute,
+  AuthenticatedBackupRoute: AuthenticatedBackupRoute,
   AuthenticatedChecklistRoute: AuthenticatedChecklistRoute,
   AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedEtiquetasRoute: AuthenticatedEtiquetasRoute,
   AuthenticatedNotificacoesRoute: AuthenticatedNotificacoesRoute,
   AuthenticatedPlanoDeAcaoRoute: AuthenticatedPlanoDeAcaoRoute,
   AuthenticatedQrCodesRoute: AuthenticatedQrCodesRoute,
@@ -749,6 +811,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFilesUploadRoute: ApiFilesUploadRoute,
   AuditoriaQTokenRoute: AuditoriaQTokenRoute,
   ManutencaoQTokenRoute: ManutencaoQTokenRoute,
+  ApiBackupGoogleCallbackRoute: ApiBackupGoogleCallbackRoute,
   ApiFilesBucketSplatRoute: ApiFilesBucketSplatRoute,
 }
 export const routeTree = rootRouteImport

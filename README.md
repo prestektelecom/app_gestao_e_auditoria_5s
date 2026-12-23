@@ -182,7 +182,125 @@ auditoria e uma nota de manutenção pelo QR num celular.
 
 Até o passo 3 o app antigo continua intacto: para voltar atrás, basta não trocar o DNS.
 
+## Backup
+
+`scripts/backup.sh` copia o banco (`pg_dump`) e as fotos (`STORAGE_DIR`) e envia tudo para a nuvem
+com o [rclone](https://rclone.org), que fala com Google Drive, OneDrive, S3 e outros.
+
+| O quê | No servidor                                        | Na nuvem (`BACKUP_REMOTE`)                          |
+| ----- | -------------------------------------------------- | --------------------------------------------------- |
+| Banco | `~/backups/gestao5s/gestao5s-<data>.dump`, 14 dias | `banco/`, um arquivo por dia, 90 dias               |
+| Fotos | a própria `STORAGE_DIR`                            | `fotos/`, só as novas a cada dia; nada é apagado lá |
+
+Um backup antigo só é apagado depois de o novo estar salvo. Sem `BACKUP_REMOTE`, o script avisa e
+guarda só o banco no próprio servidor, o que não protege contra a perda do servidor.
+
+### Tela "Backup" (Administração › Backup, só administradores)
+
+Mostra a situação (em dia, atrasado, falhou, nunca feito), o histórico das últimas execuções e o
+botão **Fazer backup agora**. Também ajusta o horário do backup diário, o destino na nuvem, os
+prazos de retenção e o e-mail de alerta; **Testar acesso à nuvem** confere se o servidor alcança a
+conta. O que é salvo na tela fica em `~/backups/gestao5s/backup.conf` e vale mais que o
+`/etc/gestao5s.env`.
+
+Duas coisas continuam sendo feitas no servidor, abaixo, uma vez: autorizar a conta da nuvem
+(`rclone config`) e criar a linha do cron. A tela avisa enquanto o cron não estiver chamando a
+rotina. Restaurar também é só pelo servidor.
+
+### Google Drive pela tela (sem `rclone config`)
+
+O painel **Google Drive** da tela "Backup" recebe o link da pasta e uma credencial do Google, faz o
+login pelo navegador e grava sozinho o remoto `gestao5s-drive` no arquivo do rclone
+(`~/.config/rclone/rclone.conf`). O servidor só precisa ter o rclone instalado.
+
+A credencial é criada uma vez em `console.cloud.google.com`, por qualquer conta Google:
+
+1. Crie um projeto e ative a **Google Drive API** (APIs e serviços › Biblioteca).
+2. Em **Tela de consentimento OAuth**: público **Interno** (Google Workspace) ou **Externo** com
+   **Publicar app** (em "teste", o login vence a cada 7 dias).
+3. Em **Credenciais › Criar credenciais › ID do cliente OAuth**, tipo **Aplicativo da Web**. Em
+   "URIs de redirecionamento autorizados", cadastre o endereço que a tela mostra
+   (`<PUBLIC_ORIGIN>/api/backup/google/callback`).
+4. Cole na tela o **ID do cliente** e a **Chave secreta**, junto com o link da pasta, e clique em
+   **Conectar ao Google Drive**. Entre com a conta que tem permissão de editor na pasta.
+
+O ID e a chave só são pedidos na primeira conexão: depois ficam guardados no arquivo do rclone e a
+tela pede apenas o link da pasta (para trocar de pasta ou de conta). Para a tela nunca pedir, defina
+`GOOGLE_OAUTH_CLIENT_ID` e `GOOGLE_OAUTH_CLIENT_SECRET` no `/etc/gestao5s.env` e reinicie o app.
+
+O Google só aceita o retorno do login em endereço `https` com domínio: o `PUBLIC_ORIGIN` precisa
+ser assim. O backup vai para a subpasta `gestao5s` da pasta do link (`banco/` e `fotos/`).
+
+### Ligar no servidor (uma vez)
+
+Para outra nuvem que não o Google Drive pela tela, o remoto é criado à mão:
+
+```sh
+sudo apt install rclone
+rclone config                 # crie um remoto, ex. "gdrive" (Google Drive, OneDrive, S3...)
+rclone lsd gdrive:            # confere o acesso
+```
+
+O servidor não tem navegador: no Google Drive e no OneDrive, responda **n** em "Use auto config?" e
+rode no seu PC o comando `rclone authorize` que ele mostrar. Rode o `rclone config` como o usuário
+do cron (`antonio`).
+
+Informe o destino e o e-mail de alerta na tela "Backup" ou em `/etc/gestao5s.env` (as demais opções
+estão no [.env.example](.env.example)):
+
+```sh
+BACKUP_REMOTE=gdrive:backups/gestao5s
+BACKUP_ALERT_EMAIL=voce@empresa.com.br     # recebe um e-mail se o backup falhar (precisa do SMTP)
+```
+
+Rode uma vez à mão e depois crie a linha do cron:
+
+```sh
+bash scripts/backup.sh
+rclone ls gdrive:backups/gestao5s | head     # o .dump e as fotos devem aparecer
+(crontab -l 2>/dev/null; echo '*/10 * * * * bash /home/antonio/app_gestao-e-auditoria-5s/scripts/backup.sh --agendado >> /home/antonio/backup.log 2>&1') | crontab -
+```
+
+O cron chama a rotina a cada 10 minutos, mas com `--agendado` ela só faz o backup uma vez por dia,
+na primeira chamada a partir do horário escolhido na tela "Backup" (ou `BACKUP_TIME`; padrão 02:30,
+no relógio do servidor). Trocar o horário não exige mexer no cron. Se o servidor estava desligado
+na hora, o backup do dia roda quando ele voltar. Se o backup agendado falhar, a próxima tentativa
+automática é no dia seguinte; antes disso, use o botão da tela ou `bash scripts/backup.sh`.
+
+Conferir: `tail ~/backup.log` (cada execução termina com `backup concluído` ou `BACKUP FALHOU`).
+
+O backup tem hashes de senha e CPFs: use uma pasta da nuvem que só a TI acessa. Para guardá-lo
+cifrado, crie no `rclone config` um remoto do tipo `crypt` sobre o primeiro e aponte o
+`BACKUP_REMOTE` para ele; guarde a senha do `crypt` fora do servidor, sem ela o backup não abre.
+
+O `/etc/gestao5s.env` **não** entra no backup. Guarde uma cópia dele num cofre de senhas.
+
+### Restaurar
+
+```sh
+sudo systemctl stop gestao5s
+bash scripts/restore.sh                  # backup mais recente da nuvem: banco e fotos
+npm run db:setup
+sudo systemctl start gestao5s
+```
+
+`bash scripts/restore.sh caminho/arquivo.dump` restaura um dia específico (baixe antes com
+`rclone copy gdrive:backups/gestao5s/banco/<arquivo> .`), `--so-banco` não mexe nas fotos. O script
+mostra o banco de destino e pede para digitar `RESTAURAR`. A restauração do banco é uma transação
+só: se falhar, o banco fica como estava.
+
+**Servidor novo:** instale Node, PostgreSQL e rclone, clone o projeto, recrie o `/etc/gestao5s.env`
+e o remoto do rclone, crie o banco vazio (`createdb gestao5s`, usuário dono do banco e com
+`CREATEROLE`) e siga os passos acima.
+
+**Voltar a um backup anterior a uma mudança de schema** (uma versão do app que criou tabelas):
+restaure num banco novo e vazio, não por cima do atual, porque o que foi criado depois do backup
+não é removido.
+
+Teste a restauração de tempos em tempos num banco de ensaio
+(`DATABASE_URL=postgres://.../ensaio STORAGE_DIR=/tmp/fotos bash scripts/restore.sh`): backup que
+nunca foi restaurado não é garantia.
+
 ## Operação
 
-- Faça backup do PostgreSQL **e** da pasta `STORAGE_DIR` (as fotos não ficam no banco).
 - `.env` e `database/` estão no `.gitignore`: o backup tem hashes de senha e segredos.
